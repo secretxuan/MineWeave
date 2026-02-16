@@ -1,0 +1,53 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+dist/
+build/
+*.egg-info/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+.env
+**/.env
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database
+*.db
+*.sqlite3
+**/data/*.db
+**/data/uploads/
+
+# Cache
+.vite/
+.cache/
+*.cache
+
+# Logs
+*.log
+logs/
+
+# Uploads
+**/uploads/
+
+# Local config
+*.local

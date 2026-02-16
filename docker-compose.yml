@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: mineweave-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:///./data/mineweave.db
+      - ZHIPU_API_KEY=b9397bddf43845779fe6595d39dc8f55.SbtLd1vfSvC6Gb8z
+      - ZHIPU_MODEL=glm-4
+      - SECRET_KEY=mineweave-production-secret-key
+      - JWT_SECRET_KEY=jwt-production-secret-key
+      - UPLOAD_DIR=/app/data/uploads
+      - CHROMA_PERSIST_DIR=/app/data/chroma
+    volumes:
+      - mineweave-data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    build: ./frontend
+    container_name: mineweave-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  mineweave-data:
