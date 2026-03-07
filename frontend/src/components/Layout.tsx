@@ -65,18 +65,31 @@ export default function LayoutComponent() {
   }
 
   return (
-    <AntLayout style={{ minHeight: '100vh' }}>
-      <Sider width={220} theme="light">
+    <AntLayout style={{ minHeight: '100vh', background: '#0a0a0a' }}>
+      <Sider
+        width={220}
+        style={{
+          background: '#141414',
+          borderRight: '1px solid #333',
+        }}
+      >
         <div
           style={{
             height: 64,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            borderBottom: '1px solid #f0f0f0',
+            borderBottom: '1px solid #333',
           }}
         >
-          <span style={{ fontSize: 20, fontWeight: 'bold', color: '#6366f1' }}>
+          <span
+            style={{
+              fontSize: 20,
+              fontWeight: 'bold',
+              color: '#fff',
+              letterSpacing: 2,
+            }}
+          >
             MineWeave
           </span>
         </div>
@@ -85,26 +98,42 @@ export default function LayoutComponent() {
           selectedKeys={[getSelectedKey()]}
           items={menuItems}
           onClick={({ key }) => navigate(key)}
-          style={{ borderRight: 0 }}
+          style={{
+            borderRight: 0,
+            background: 'transparent',
+            color: '#888',
+          }}
+          theme="light"
         />
       </Sider>
-      <AntLayout>
+      <AntLayout style={{ background: '#0a0a0a' }}>
         <Header
           style={{
-            background: '#fff',
+            background: '#141414',
             padding: '0 24px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'flex-end',
-            borderBottom: '1px solid #f0f0f0',
+            borderBottom: '1px solid #333',
+            height: 64,
           }}
         >
           <Dropdown
             menu={{ items: userMenuItems, onClick: handleUserMenuClick }}
             placement="bottomRight"
           >
-            <Button type="text">
-              <Avatar icon={<UserOutlined />} style={{ marginRight: 8 }} />
+            <Button
+              type="text"
+              style={{ color: '#e5e5e5' }}
+            >
+              <Avatar
+                icon={<UserOutlined />}
+                style={{
+                  marginRight: 8,
+                  background: '#333',
+                  color: '#888',
+                }}
+              />
               {user?.username}
             </Button>
           </Dropdown>
@@ -112,7 +141,7 @@ export default function LayoutComponent() {
         <Content
           style={{
             margin: 0,
-            background: '#f5f5f5',
+            background: '#0a0a0a',
             overflow: 'auto',
           }}
         >

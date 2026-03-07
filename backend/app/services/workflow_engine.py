@@ -124,12 +124,31 @@ class WorkflowEngine:
                     if node_type == "end":
                         context["output"] = result
 
-                    # 添加后继节点到队列
+                    # 添加后继节点到队列（支持条件分支路由）
                     if node_id in adjacency:
+                        # 获取当前节点的分支结果（条件节点返回）
+                        branch_result = result.get("branch", None) if node_type == "condition" else None
+
                         for next_node_id in adjacency[node_id]:
                             # 检查是否所有前驱都已执行
                             predecessors = [e["source"] for e in edges if e["target"] == next_node_id]
                             if all(p in executed or p == node_id for p in predecessors):
+                                # 如果是条件节点，检查边的 label 是否匹配分支
+                                if branch_result is not None:
+                                    # 找到从当前节点到下一节点的边
+                                    edge = next((e for e in edges if e["source"] == node_id and e["target"] == next_node_id), None)
+                                    edge_label = edge.get("label", None) if edge else None
+
+                                    # 如果边有 label，只执行匹配的分支
+                                    # label 可以是 "true", "false", "default" 或自定义分支名
+                                    if edge_label is not None:
+                                        # 标准化比较（支持 true/false/1/0）
+                                        normalized_label = str(edge_label).lower()
+                                        normalized_branch = str(branch_result).lower()
+
+                                        if normalized_label not in [normalized_branch, "default"]:
+                                            continue  # 跳过不匹配的分支
+
                                 queue.append(next_node_id)
 
                     executed.add(node_id)

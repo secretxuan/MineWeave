@@ -22,4 +22,6 @@ def get_db():
 
 
 def init_db():
+    # 导入所有模型以确保它们被注册到 Base
+    from ..models.models import User, Workflow, WorkflowExecution, KnowledgeBase, Document, App, ModelProvider
     Base.metadata.create_all(bind=engine)

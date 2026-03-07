@@ -1,13 +1,15 @@
 from typing import Dict, Any, Optional, AsyncGenerator
 from zhipuai import ZhipuAI
 from ..core.config import settings
+from ..core.model_config import DEFAULT_LLM_MODEL, get_llm_model_config
 import json
+import re
 
 
 class LLMService:
     def __init__(self):
         self.client = ZhipuAI(api_key=settings.ZHIPU_API_KEY)
-        self.default_model = settings.ZHIPU_MODEL
+        self.default_model = DEFAULT_LLM_MODEL
 
     async def chat_completion(
         self,
@@ -21,6 +23,11 @@ class LLMService:
         """调用智谱AI进行对话补全"""
         try:
             model = model or self.default_model
+
+            # 获取模型配置，使用推荐的默认值
+            model_config = get_llm_model_config(model)
+            if temperature is None:
+                temperature = model_config.get("default_temperature", 0.7)
 
             if stream:
                 return await self._stream_chat(messages, model, temperature, max_tokens, **kwargs)
@@ -72,12 +79,40 @@ class LLMService:
             raise Exception(f"LLM流式调用失败: {str(e)}")
 
     def render_prompt(self, template: str, variables: Dict[str, Any]) -> str:
-        """渲染Prompt模板，替换变量"""
+        """渲染Prompt模板，支持嵌套变量路径 {{node.field}}"""
+        if not template:
+            return ""
+
         result = template
-        for key, value in variables.items():
-            placeholder = "{{" + key + "}}"
-            result = result.replace(placeholder, str(value))
+
+        # 找到所有 {{...}} 模式
+        pattern = r'\{\{([^}]+)\}\}'
+
+        def replace_match(match):
+            var_path = match.group(1).strip()
+            value = self._get_nested_value(variables, var_path)
+            if value is None:
+                # 如果找不到，保留原始占位符
+                return match.group(0)
+            if isinstance(value, (dict, list)):
+                return json.dumps(value, ensure_ascii=False)
+            return str(value)
+
+        result = re.sub(pattern, replace_match, result)
         return result
+
+    def _get_nested_value(self, data: Dict[str, Any], path: str) -> Any:
+        """获取嵌套值"""
+        keys = path.split(".")
+        value = data
+        for key in keys:
+            if value is None:
+                return None
+            if isinstance(value, dict) and key in value:
+                value = value[key]
+            else:
+                return None
+        return value
 
     def build_messages(
         self,

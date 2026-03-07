@@ -5,7 +5,7 @@ services:
     build: ./backend
     container_name: mineweave-backend
     ports:
-      - "8000:8000"
+      - "8100:8000"
     environment:
       - DATABASE_URL=sqlite:///./data/mineweave.db
       - ZHIPU_API_KEY=b9397bddf43845779fe6595d39dc8f55.SbtLd1vfSvC6Gb8z
@@ -27,7 +27,7 @@ services:
     build: ./frontend
     container_name: mineweave-frontend
     ports:
-      - "80:80"
+      - "3080:80"
     depends_on:
       - backend
     restart: unless-stopped

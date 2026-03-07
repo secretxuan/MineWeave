@@ -10,9 +10,9 @@ mkdir -p backend/data/uploads backend/data/chroma
 # 启动后端
 echo "📦 启动后端服务..."
 cd backend
-pip install -r requirements.txt -q
-python -c "from app.core.database import init_db; init_db(); print('✅ 数据库初始化完成')"
-uvicorn app.main:app --host 0.0.0.0 --port 8000 &
+pip3 install -r requirements.txt -q
+python3 -c "from app.core.database import init_db; init_db(); print('✅ 数据库初始化完成')"
+python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8000 &
 BACKEND_PID=$!
 cd ..
 

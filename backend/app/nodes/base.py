@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import Dict, Any, Optional
 import asyncio
+import re
 
 
 class BaseNode(ABC):
@@ -27,14 +28,27 @@ class BaseNode(ABC):
         return {}
 
     def render_template(self, template: str, variables: Dict[str, Any]) -> str:
-        """渲染模板字符串"""
+        """渲染模板字符串，支持 {{variable}} 和 {{node.field}} 嵌套路径"""
         if not template:
             return ""
+
         result = template
-        for key, value in variables.items():
-            # 支持 {{variable}} 语法
-            placeholder = "{{" + key + "}}"
-            result = result.replace(placeholder, str(value) if value is not None else "")
+
+        # 找到所有 {{...}} 模式
+        pattern = r'\{\{([^}]+)\}\}'
+
+        def replace_match(match):
+            var_path = match.group(1).strip()
+            value = self._get_nested_value(variables, var_path)
+            if value is None:
+                # 如果找不到，保留原始占位符
+                return match.group(0)
+            if isinstance(value, (dict, list)):
+                import json
+                return json.dumps(value, ensure_ascii=False)
+            return str(value)
+
+        result = re.sub(pattern, replace_match, result)
         return result
 
     def resolve_value(self, value: Any, context: Dict[str, Any]) -> Any:
@@ -49,12 +63,34 @@ class BaseNode(ABC):
         return value
 
     def _get_nested_value(self, data: Dict[str, Any], path: str) -> Any:
-        """获取嵌套值"""
+        """获取嵌套值，支持 array[index] 语法"""
         keys = path.split(".")
         value = data
         for key in keys:
-            if isinstance(value, dict) and key in value:
+            if value is None:
+                return None
+
+            # 支持 array[index] 语法
+            if '[' in key and key.endswith(']'):
+                base_key = key.split('[')[0]
+                index = int(key.split('[')[1].rstrip(']'))
+                if isinstance(value, dict) and base_key in value:
+                    value = value[base_key]
+                    if isinstance(value, list) and 0 <= index < len(value):
+                        value = value[index]
+                    else:
+                        return None
+                else:
+                    return None
+            elif isinstance(value, dict) and key in value:
                 value = value[key]
+            elif isinstance(value, list) and key.isdigit():
+                # 数字键用于数组索引
+                idx = int(key)
+                if 0 <= idx < len(value):
+                    value = value[idx]
+                else:
+                    return None
             else:
                 return None
         return value
